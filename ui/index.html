@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EditKaro — bolo aur video ban jaye</title>
+<style>
+  :root { --bg:#0f1115; --panel:#171a21; --panel2:#1e222b; --line:#2a2f3a; --txt:#e8eaf0; --dim:#8b92a3; --acc:#ff3d6e; --acc2:#7c5cff; --ok:#2ecc71; --warn:#f5b70a; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--txt); font:14px/1.4 "Segoe UI", system-ui, sans-serif; }
+  button, select, input, textarea { font:inherit; color:inherit; }
+  button { background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:6px 12px; cursor:pointer; }
+  button:hover { border-color:#4a5263; }
+  button.pri { background:linear-gradient(135deg,var(--acc),var(--acc2)); border:0; font-weight:600; }
+  button:disabled { opacity:.5; cursor:default; }
+  select, input[type=text], input[type=number], input[type=password] { background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:5px 8px; }
+  #app { display:grid; grid-template-columns: 270px minmax(0,1fr) 350px; grid-template-rows: 52px 1fr 230px; height:100vh; }
+  header { grid-column:1/-1; display:flex; align-items:center; gap:10px; padding:0 14px; background:var(--panel); border-bottom:1px solid var(--line); }
+  .logo { font-weight:800; font-size:19px; letter-spacing:.3px; background:linear-gradient(135deg,var(--acc),var(--acc2)); -webkit-background-clip:text; color:transparent; }
+  .logo small { -webkit-text-fill-color: var(--dim); font-weight:400; font-size:12px; margin-left:6px; }
+  header .sp { flex:1; }
+  #bin { grid-row:2/4; background:var(--panel); border-right:1px solid var(--line); display:flex; flex-direction:column; min-height:0; }
+  #bin h3, #chat h3 { margin:0; padding:10px 12px; font-size:13px; color:var(--dim); text-transform:uppercase; letter-spacing:.6px; display:flex; justify-content:space-between; align-items:center; }
+  #drop { margin:0 10px 8px; border:2px dashed var(--line); border-radius:10px; padding:7px; text-align:center; color:var(--dim); cursor:pointer; font-size:12px; }
+  .pickrow { display:flex; gap:6px; margin:0 10px 8px; } .pickrow button { flex:1; padding:8px 6px; }
+  #refBox { margin:0 10px 10px; padding:8px; border-radius:10px; background:linear-gradient(135deg,#ff3d6e22,#7c5cff22); border:1px solid #7c5cff66; font-size:12px; }
+  #refBox img { width:100%; border-radius:6px; margin:6px 0; max-height:110px; object-fit:cover; }
+  #refBox .rbtns { display:flex; gap:6px; margin-top:6px; } #refBox .rbtns button { flex:1; font-size:12px; padding:6px; }
+  #drop.over { border-color:var(--acc); color:var(--txt); }
+  #mediaList { overflow:auto; padding:0 10px 10px; flex:1; }
+  .mcard { display:flex; gap:8px; background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:6px; margin-bottom:7px; cursor:pointer; position:relative; }
+  .mcard:hover { border-color:#4a5263; }
+  .mcard img, .mcard .ico { width:72px; height:46px; object-fit:cover; border-radius:6px; background:#000; flex:none; display:grid; place-items:center; font-size:22px; }
+  .mcard .nm { font-size:12px; font-weight:600; word-break:break-all; }
+  .mcard .meta { font-size:11px; color:var(--dim); }
+  .mcard .del { position:absolute; right:4px; top:2px; border:0; background:none; color:var(--dim); padding:2px 5px; }
+  .seen { margin-top:3px; color:#c9b8ff; font-size:11px; }
+  .seen i { color:var(--dim); font-style:normal; }
+  .score { display:inline-block; padding:0 6px; border-radius:8px; font-weight:700; font-size:11px; }
+  #center { min-width:0; display:flex; flex-direction:column; min-height:0; background:#0b0c10; }
+  #stage { flex:1; position:relative; min-height:0; overflow:hidden; }
+  #player { position:absolute; inset:10px; width:calc(100% - 20px); height:calc(100% - 20px); object-fit:contain; background:#000; border-radius:8px; }
+  #empty { left:50%; top:50%; transform:translate(-50%,-50%); }
+  #empty { position:absolute; text-align:center; color:var(--dim); max-width:420px; }
+  #empty b { color:var(--txt); font-size:18px; display:block; margin-bottom:6px; }
+  #prog { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:#000c; padding:14px 18px; border-radius:12px; min-width:240px; text-align:center; display:none; }
+  #prog .bar { height:6px; background:var(--line); border-radius:3px; margin-top:8px; overflow:hidden; }
+  #prog .bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--acc),var(--acc2)); }
+  #ctrl { display:flex; gap:8px; align-items:center; padding:8px 12px; border-top:1px solid var(--line); background:var(--panel); flex-wrap:wrap; }
+  #ctrl label { color:var(--dim); font-size:12px; }
+  #tl { grid-column:2; min-width:0; background:var(--panel); border-top:1px solid var(--line); display:flex; flex-direction:column; min-height:0; }
+  #tlHead { display:flex; justify-content:space-between; padding:6px 12px; color:var(--dim); font-size:12px; }
+  #tracks { position:relative; overflow-x:auto; overflow-y:hidden; flex:1; padding:0 12px 8px; }
+  .track { position:relative; height:46px; margin-bottom:6px; min-width:100%; }
+  .track.small { height:20px; }
+  .seg { position:absolute; top:0; height:100%; border-radius:6px; overflow:hidden; border:2px solid transparent; cursor:pointer; font-size:10px; padding:3px 5px; color:#fff; text-shadow:0 1px 2px #000; background-size:cover; background-position:center; }
+  .seg.sel { border-color:#fff; }
+  .seg .tr { position:absolute; left:0; top:0; bottom:0; width:10px; background:repeating-linear-gradient(45deg,#fff8 0 3px,transparent 3px 6px); }
+  .beat { position:absolute; top:0; width:1px; height:100%; background:#ff3d6e88; }
+  .tbar { position:absolute; top:0; height:100%; background:#7c5cff; border-radius:4px; font-size:10px; padding:2px 5px; white-space:nowrap; overflow:hidden; }
+  .mbar { position:absolute; top:0; height:100%; background:#1e6f4a; border-radius:4px; font-size:10px; padding:2px 5px; }
+  #ruler { position:relative; height:16px; font-size:10px; color:var(--dim); }
+  #ruler span { position:absolute; top:0; }
+  #insp { padding:8px 12px; border-top:1px solid var(--line); display:none; gap:8px; align-items:center; flex-wrap:wrap; font-size:12px; }
+  #chat { grid-row:2/4; grid-column:3; background:var(--panel); border-left:1px solid var(--line); display:flex; flex-direction:column; min-height:0; }
+  #msgs { flex:1; overflow:auto; padding:10px 12px; }
+  .msg { margin-bottom:10px; white-space:pre-wrap; }
+  .msg.user { text-align:right; }
+  .msg .b { display:inline-block; padding:8px 11px; border-radius:12px; max-width:92%; text-align:left; }
+  .msg.user .b { background:var(--acc2); }
+  .msg.ai .b { background:var(--panel2); border:1px solid var(--line); }
+  .msg .who { font-size:10px; color:var(--dim); margin:0 4px 2px; }
+  #chips { display:flex; flex-wrap:wrap; gap:6px; padding:0 12px 8px; }
+  #chips button { font-size:12px; padding:4px 9px; border-radius:14px; }
+  #ask { display:flex; gap:6px; padding:10px 12px; border-top:1px solid var(--line); }
+  #ask textarea { flex:1; resize:none; height:58px; background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:8px; }
+  .modal { position:fixed; inset:0; background:#000a; display:none; place-items:center; z-index:9; }
+  .modal .box { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; width:min(480px,92vw); }
+  .modal h2 { margin:0 0 10px; font-size:18px; }
+  .modal p { color:var(--dim); font-size:13px; }
+  .modal input { width:100%; margin:6px 0 10px; }
+  a { color:#8fb4ff; }
+  .pill { font-size:11px; padding:2px 8px; border-radius:10px; background:var(--panel2); border:1px solid var(--line); color:var(--dim); }
+  .pill.on { color:#fff; border-color:var(--ok); }
+  #fx label { margin-right:6px; white-space:nowrap; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo">EditKaro<small>bolo aur video ban jaye · free</small></div>
+    <span id="brain" class="pill">AI: offline</span>
+    <div class="sp"></div>
+    <button id="undoBtn" title="Undo">↶ Undo</button>
+    <button id="newBtn" title="Naya project">＋ Naya project</button>
+    <button id="setBtn" title="Settings">⚙️</button>
+    <button id="prevBtn">▶ Preview</button>
+    <button id="expBtn" class="pri">⬇ Export HD</button>
+  </header>
+
+  <aside id="bin">
+    <h3>Media <span id="mcount"></span></h3>
+    <div class="pickrow"><button id="pickFolder" class="pri">📂 Folder chuno</button><button id="pickFiles">🎞️ Files chuno</button></div>
+    <div id="drop">ya clips yahan drag karke daalo</div>
+    <div id="refBox"></div>
+    <input type="file" id="file" multiple accept="video/*,audio/*,image/*,.cube" hidden>
+    <div id="mediaList"></div>
+  </aside>
+
+  <main id="center">
+    <div id="stage">
+      <video id="player" controls playsinline></video>
+      <div id="empty"><b>Namaste! 🎬</b>1) Left mein apni clips aur ek gaana daalo<br>2) Right mein bolo, jaise:<br><i>"gaane ki beat pe 30 sec ki reel banao, cinematic color, fade transitions"</i><br>ya 🎯 ek reference reel do → <i>"isi jaisa banao"</i><br>3) ▶ Preview dekho, pasand aaye to ⬇ Export HD</div>
+      <div id="prog"><span id="progT">Render ho raha hai…</span><div class="bar"><i id="progBar"></i></div></div>
+    </div>
+    <div id="ctrl">
+      <label>Size</label><select id="aspect"><option>9:16</option><option>16:9</option><option>1:1</option><option>4:5</option></select>
+      <label>Color</label><select id="look"></select>
+      <label>Music vol</label><input type="number" id="mvol" min="0" max="2" step="0.1" style="width:60px">
+      <label><input type="checkbox" id="keepA"> clip ki awaaz bhi</label>
+      <span id="fx"></span>
+    </div>
+  </main>
+
+  <section id="tl">
+    <div id="tlHead"><span>Timeline <span id="tlInfo"></span></span><span>Block pe click = edit · ←/→ se order badlo</span></div>
+    <div id="tracks"><div id="ruler"></div><div class="track" id="vtrack"></div><div class="track small" id="ttrack"></div><div class="track small" id="atrack"></div></div>
+    <div id="insp"></div>
+  </section>
+
+  <aside id="chat">
+    <h3>Bolo kya karna hai </h3>
+    <div id="msgs"></div>
+    <div id="chips"></div>
+    <div id="ask"><textarea id="q" placeholder="Jaise: clips analyze karo aur best wali gaane ki beat pe jodo…"></textarea><button id="send" class="pri">➤</button></div>
+  </aside>
+</div>
+
+<div class="modal" id="setModal"><div class="box">
+  <h2>⚙️ Settings — AI dimaag</h2>
+  <p>EditKaro free Google Gemini se aapki baat samajhta hai. Key free hai, credit card nahi chahiye:<br>
+  1. <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> kholo (apne Google account se)<br>
+  2. <b>Create API key</b> dabao, copy karo, yahan paste karo.<br>Bina key ke bhi chalega (offline mode, simple commands).</p>
+  <input type="password" id="keyIn" placeholder="Gemini API key (AIza…)">
+  <input type="text" id="modelIn" placeholder="Model (khaali chhodo = auto)">
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button id="setClose">Band karo</button><button id="setSave" class="pri">Save</button></div>
+</div></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let S = null, sel = -1, polling = null, lastJob = null, watching = false;
+const COLORS = ['#e8413c','#2b7de9','#2fa84f','#f5b70a','#8e44c9','#f07b1d','#16a3a3','#d63384'];
+const colorOf = (f) => { let h = 0; for (const c of f) h = (h * 31 + c.charCodeAt(0)) | 0; return COLORS[Math.abs(h) % COLORS.length]; };
+const fmt = (s) => (s == null ? '?' : s < 60 ? s.toFixed(1) + 's' : Math.floor(s / 60) + 'm' + Math.round(s % 60) + 's');
+const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const api = (p, body) => fetch(p, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((r) => r.json());
+
+async function refresh() {
+  S = await api('/api/state');
+  renderBin(); renderTimeline(); renderCtrl(); renderChat();
+  $('brain').textContent = S.has_key ? 'AI: Gemini (free)' : 'AI: offline mode';
+  $('brain').classList.toggle('on', S.has_key);
+  $('undoBtn').disabled = !S.undo_count;
+  const busy = Object.values(S.media).some((m) => m.status === 'analyzing' || m.vision === 'dekh raha hoon') || (S.reference && S.reference.status === 'analyzing') || S.reviewing;
+  if (S.job && S.job.status === 'running' && !watching) watchJob();
+  clearTimeout(polling); if (busy || watching) polling = setTimeout(refresh, 2000);
+}
+
+// ---------- media bin
+function renderBin() {
+  const names = Object.keys(S.media);
+  $('mcount').textContent = names.length ? names.length : '';
+  const rf = S.reference;
+  if (!rf) $('refBox').innerHTML = `<b>🎯 Reference clip</b> <span style="color:var(--dim)">(optional)</span><br><span style="color:var(--dim)">Koi reel/video jaisa chahiye? Woh clip do, main aapki clips ko bilkul waisa bana dunga.</span><div class="rbtns"><button id="refPick">🎯 Reference chuno</button></div>`;
+  else {
+    const a = rf.analysis || {};
+    $('refBox').innerHTML = `<b>🎯 Reference:</b> ${esc(rf.name)}<img src="/thumbs/__reference__.jpg?${rf.status}" onerror="this.style.display='none'">` +
+      (rf.status === 'analyzing' ? '⏳ style samajh raha hoon…' : String(rf.status).startsWith('error') ? '⚠️ ' + esc(rf.status) : esc(a.summary || a.error || '')) +
+      `<div class="rbtns"><button id="refMake" class="pri" ${rf.status !== 'ready' ? 'disabled' : ''}>✨ Isi jaisa banao</button><button id="refPick">Badlo</button><button id="refDel">✕</button></div>`;
+  }
+  $('mediaList').innerHTML = names.map((n) => {
+    const m = S.media[n], a = m.analysis || {};
+    let meta = '', thumb = `<div class="ico">${m.kind === 'audio' ? '🎵' : m.kind === 'lut' ? '🎨' : '🎞️'}</div>`;
+    if (m.kind === 'video' || m.kind === 'image') thumb = `<img src="/thumbs/${encodeURIComponent(n)}.jpg?${m.status}" onerror="this.style.visibility='hidden'">`;
+    if (m.status === 'analyzing') meta = '⏳ analyze ho raha hai…';
+    else if (String(m.status).startsWith('error')) meta = '⚠️ ' + esc(m.status);
+    else if (m.kind === 'video') {
+      const sc = a.score || 0, c = sc >= 7.5 ? '#2ecc71' : sc >= 5.5 ? '#f5b70a' : '#e8413c';
+      meta = `${fmt(a.duration)} · <span class="score" style="background:${c}22;color:${c}">${sc}/10</span><br>${esc(a.summary || '')}`;
+      const ai = a.ai || {};
+      if (ai.summary) meta += `<div class="seen">👁️ ${esc(ai.summary)}${(ai.tags || []).length ? '<br><i>' + ai.tags.slice(0, 5).map(esc).join(' · ') + '</i>' : ''}</div>`;
+      else if (m.vision === 'dekh raha hoon') meta += '<div class="seen">👁️ AI clip dekh raha hai…</div>';
+      else if (String(m.vision || '').startsWith('error')) meta += `<div class="seen" title="${esc(m.vision)}">👁️ AI nahi dekh paya</div>`;
+    } else if (m.kind === 'audio') meta = `${fmt(a.duration)} · ${a.bpm || '?'} BPM · ${(a.beats || []).length} beats${(a.drops || []).length ? ' · drop @' + a.drops[0] + 's' : ''}`;
+    else if (m.kind === 'lut') meta = 'LUT — bolo "ye LUT lagao"';
+    else meta = 'photo';
+    return `<div class="mcard" data-n="${esc(n)}">${thumb}<div><div class="nm">${m.linked ? '🔗 ' : ''}${esc(n)}</div><div class="meta">${meta}</div></div>${m.kind === 'video' ? `<button class="del" data-ref="${esc(n)}" title="Isko reference banao" style="top:22px">🎯</button>` : ''}<button class="del" data-del="${esc(n)}" title="Hatao">×</button></div>`;
+  }).join('') || '<div style="color:var(--dim);font-size:12px;padding:6px">Abhi kuch nahi. Phone ki clips aur ek gaana daalo.</div>';
+}
+$('mediaList').onclick = (e) => {
+  const rb = e.target.closest('[data-ref]');
+  if (rb) { e.stopPropagation(); api('/api/set_reference', { name: rb.dataset.ref }).then(refresh); return; }
+  const d = e.target.closest('[data-del]');
+  if (d) { e.stopPropagation(); if (confirm(d.dataset.del + ' hatana hai?')) api('/api/delete', { name: d.dataset.del }).then(refresh); return; }
+  const c = e.target.closest('.mcard'); if (!c) return;
+  const m = S.media[c.dataset.n];
+  if (m.kind === 'video' || m.kind === 'audio') { $('player').src = '/media/' + encodeURIComponent(c.dataset.n); $('empty').style.display = 'none'; $('player').play(); }
+};
+$('drop').onclick = () => $('file').click();
+async function pickMode(mode, btn) {
+  const old = btn.textContent; btn.disabled = true; btn.textContent = '⏳ Window khul rahi hai…';
+  try {
+    const r = await api('/api/pick', { mode });
+    if (r.added && r.added.length && mode !== 'reference') S.history.push({ role: 'ai', text: `✅ ${r.added.length} file jud gayi (copy nahi hui, seedha aapke folder se padh raha hoon). Analyze ho rahi hain…` });
+    if (r.error) alert(r.error);
+  } finally { btn.disabled = false; btn.textContent = old; refresh(); }
+}
+$('pickFolder').onclick = (e) => pickMode('folder', e.target);
+$('pickFiles').onclick = (e) => pickMode('files', e.target);
+$('refBox').onclick = (e) => {
+  if (e.target.id === 'refPick') pickMode('reference', e.target);
+  if (e.target.id === 'refDel') api('/api/clear_reference', {}).then(refresh);
+  if (e.target.id === 'refMake') { $('q').value = 'Reference jaisa banao'; send(); }
+  if (e.target.tagName === 'IMG') { $('player').src = '/reference'; $('empty').style.display = 'none'; $('player').play(); }
+};
+$('file').onchange = () => upload([...$('file').files]);
+['dragover', 'dragenter'].forEach((ev) => $('drop').addEventListener(ev, (e) => { e.preventDefault(); $('drop').classList.add('over'); }));
+['dragleave', 'drop'].forEach((ev) => $('drop').addEventListener(ev, (e) => { e.preventDefault(); $('drop').classList.remove('over'); }));
+$('drop').addEventListener('drop', (e) => upload([...e.dataTransfer.files]));
+document.addEventListener('dragover', (e) => e.preventDefault());
+document.addEventListener('drop', (e) => { e.preventDefault(); if (e.dataTransfer.files.length) upload([...e.dataTransfer.files]); });
+async function upload(files) {
+  for (const f of files) {
+    $('drop').innerHTML = `⬆️ ${esc(f.name)} daal raha hoon… <span id="upP">0%</span>`;
+    await new Promise((res) => {
+      const x = new XMLHttpRequest();
+      x.open('POST', '/api/upload?name=' + encodeURIComponent(f.name));
+      x.upload.onprogress = (e) => { const p = $('upP'); if (p && e.total) p.textContent = Math.round((e.loaded / e.total) * 100) + '%'; };
+      x.onload = x.onerror = res; x.send(f);
+    });
+    await refresh();
+  }
+  $('drop').innerHTML = 'ya clips yahan drag karke daalo';
+  $('file').value = '';
+}
+
+// ---------- timeline
+const PX = () => Math.max(40, Math.min(120, ($('tracks').clientWidth - 30) / Math.max(5, (S.timeline[1] || 10))));
+function renderTimeline() {
+  const P = S.plan, [starts, total] = S.timeline, px = PX();
+  $('tlInfo').textContent = P.clips.length ? `· ${P.clips.length} clips · ${fmt(total)} · ${P.aspect}` : '· khaali';
+  const W = Math.max($('tracks').clientWidth - 24, (total + 1) * px);
+  for (const t of ['vtrack', 'ttrack', 'atrack', 'ruler']) $(t).style.width = W + 'px';
+  let r = ''; for (let s = 0; s <= total + 0.5; s += total > 40 ? 5 : total > 15 ? 2 : 1) r += `<span style="left:${s * px}px">${s}s</span>`;
+  $('ruler').innerHTML = r;
+  $('vtrack').innerHTML = P.clips.map((c, i) => {
+    const d = (c.out - c.in) / (c.speed || 1), col = colorOf(c.file);
+    const th = S.media[c.file] && S.media[c.file].kind !== 'audio' ? `background-image:linear-gradient(${col}cc,${col}55),url('/thumbs/${encodeURIComponent(c.file)}.jpg')` : `background:${col}`;
+    const icon = { zoom_in: '🔍+', zoom_out: '🔍−', pan_left: '⇠', pan_right: '⇢', punch: '💥', shake: '〰️' }[c.motion] || '';
+    return `<div class="seg ${i === sel ? 'sel' : ''}" data-i="${i}" style="left:${starts[i] * px}px;width:${Math.max(8, d * px - 2)}px;${th}">${c.transition !== 'cut' && i ? '<div class="tr"></div>' : ''}${esc(c.file.replace(/\.[^.]+$/, ''))} ${icon}${c.speed !== 1 ? ' ' + c.speed + 'x' : ''}</div>`;
+  }).join('');
+  $('ttrack').innerHTML = (P.texts || []).map((t) => `<div class="tbar" style="left:${t.start * px}px;width:${Math.max(10, (t.end - t.start) * px)}px">T ${esc(t.text)}</div>`).join('');
+  let a = '';
+  if (P.music && P.music.file) {
+    a = `<div class="mbar" style="left:0;width:${total * px}px">🎵 ${esc(P.music.file)}</div>`;
+    for (const b of (P.music.beats_used || []).filter((b) => b <= total)) a += `<div class="beat" style="left:${b * px}px"></div>`;
+  }
+  $('atrack').innerHTML = a;
+  renderInsp();
+}
+$('vtrack').onclick = (e) => { const s = e.target.closest('.seg'); sel = s ? +s.dataset.i : -1; renderTimeline(); };
+function renderInsp() {
+  const c = S.plan.clips[sel];
+  if (!c) { $('insp').style.display = 'none'; return; }
+  $('insp').style.display = 'flex';
+  const dur = ((S.media[c.file] || {}).analysis || {}).duration || 0;
+  const opt = (arr, v) => arr.map((x) => `<option ${x === v ? 'selected' : ''}>${x}</option>`).join('');
+  $('insp').innerHTML = `<b>#${sel + 1} ${esc(c.file)}</b> (${fmt(dur)})
+    In <input type="number" step="0.1" id="iIn" value="${c.in}" style="width:64px"> Out <input type="number" step="0.1" id="iOut" value="${c.out}" style="width:64px">
+    Speed <input type="number" step="0.25" min="0.25" max="4" id="iSp" value="${c.speed}" style="width:56px">
+    Motion <select id="iMo">${opt(S.motions, c.motion)}</select>
+    Transition <select id="iTr">${opt(S.transitions, c.transition)}</select>
+    <label><input type="checkbox" id="iRev" ${c.reverse ? 'checked' : ''}> reverse</label>
+    <button id="iL">←</button><button id="iR">→</button><button id="iDup">⧉</button><button id="iDel">🗑</button>`;
+  const upd = (fn) => { const P = JSON.parse(JSON.stringify(S.plan)); fn(P); api('/api/plan', { plan: P }).then(refresh); };
+  $('iIn').onchange = () => upd((P) => (P.clips[sel].in = +$('iIn').value));
+  $('iOut').onchange = () => upd((P) => (P.clips[sel].out = +$('iOut').value));
+  $('iSp').onchange = () => upd((P) => (P.clips[sel].speed = +$('iSp').value));
+  $('iMo').onchange = () => upd((P) => (P.clips[sel].motion = $('iMo').value));
+  $('iTr').onchange = () => upd((P) => { P.clips[sel].transition = $('iTr').value; P.clips[sel].trans_dur = P.clips[sel].trans_dur || 0.4; });
+  $('iRev').onchange = () => upd((P) => (P.clips[sel].reverse = $('iRev').checked));
+  $('iL').onclick = () => sel > 0 && upd((P) => { [P.clips[sel - 1], P.clips[sel]] = [P.clips[sel], P.clips[sel - 1]]; sel--; });
+  $('iR').onclick = () => sel < S.plan.clips.length - 1 && upd((P) => { [P.clips[sel + 1], P.clips[sel]] = [P.clips[sel], P.clips[sel + 1]]; sel++; });
+  $('iDup').onclick = () => upd((P) => P.clips.splice(sel + 1, 0, JSON.parse(JSON.stringify(P.clips[sel]))));
+  $('iDel').onclick = () => upd((P) => { P.clips.splice(sel, 1); sel = -1; });
+}
+
+// ---------- global controls
+function renderCtrl() {
+  const P = S.plan;
+  $('aspect').value = P.aspect;
+  $('look').innerHTML = S.looks.map((l) => `<option ${((P.color || {}).preset || 'none') === l ? 'selected' : ''}>${l}</option>`).join('');
+  $('mvol').value = (P.music || {}).volume ?? 1;
+  $('keepA').checked = !!(P.music || {}).keep_clip_audio;
+  $('fx').innerHTML = S.effects.map((f) => `<label><input type="checkbox" data-fx="${f}" ${(P.effects || []).includes(f) ? 'checked' : ''}> ${f}</label>`).join('');
+}
+const updPlan = (fn) => { const P = JSON.parse(JSON.stringify(S.plan)); fn(P); return api('/api/plan', { plan: P }).then(refresh); };
+$('aspect').onchange = () => updPlan((P) => (P.aspect = $('aspect').value));
+$('look').onchange = () => updPlan((P) => ((P.color = P.color || {}).preset = $('look').value));
+$('mvol').onchange = () => updPlan((P) => ((P.music = P.music || {}).volume = +$('mvol').value));
+$('keepA').onchange = () => updPlan((P) => ((P.music = P.music || {}).keep_clip_audio = $('keepA').checked));
+$('fx').onchange = (e) => { const f = e.target.dataset.fx; if (f) updPlan((P) => { P.effects = (P.effects || []).filter((x) => x !== f); if (e.target.checked) P.effects.push(f); }); };
+
+// ---------- chat
+const CHIPS = ['Clips analyze karo — kaunsi achhi hai?', 'Gaane ki beat pe 30 sec ki reel banao', 'Cinematic color grading karo', 'Sab clips ke beech smooth transitions',
+  'Shuru mein title likho "Meri Vlog"', 'Slow motion wala calm edit banao', 'Wedding style warm look + glow', 'Fast reel, punch zoom har beat pe'];
+$('chips').innerHTML = CHIPS.map((c) => `<button>${esc(c)}</button>`).join('');
+$('chips').onclick = (e) => { if (e.target.tagName === 'BUTTON') { $('q').value = e.target.textContent; send(); } };
+function renderChat() {
+  $('msgs').innerHTML = (S.history.length ? S.history : [{ role: 'ai', text: 'Namaste! Main EditKaro hoon 🎬 Clips aur gaana daalo, phir mujhe Hinglish mein bolo kya banana hai.' }])
+    .map((m) => `<div class="msg ${m.role}"><div class="who">${m.role === 'user' ? 'Aap' : 'EditKaro' + (m.model ? ' · ' + m.model : '')}</div><div class="b">${esc(m.text)}</div></div>`).join('');
+  $('msgs').scrollTop = 1e9;
+}
+async function send() {
+  const t = $('q').value.trim(); if (!t) return;
+  $('q').value = ''; $('send').disabled = true;
+  S.history.push({ role: 'user', text: t }, { role: 'ai', text: '🤔 soch raha hoon…' }); renderChat();
+  try {
+    const r = await api('/api/chat', { msg: t });
+    if (r.error) alert(r.error);
+    await refresh();
+    if (r.preview) watchJob();
+    setTimeout(refresh, 1500);
+  } finally { $('send').disabled = false; }
+}
+$('send').onclick = send;
+$('q').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+
+// ---------- render
+async function render(q) {
+  const r = await api('/api/render', { quality: q });
+  if (!r.ok) return alert(r.info || 'Render shuru nahi hua');
+  watchJob();
+}
+function watchJob() {
+  if (watching) return;
+  watching = true;
+  $('prog').style.display = 'block';
+  const tick = async () => {
+    const j = await api('/api/job');
+    if (!j.status) { watching = false; $('prog').style.display = 'none'; return; }
+    $('progT').textContent = (j.quality === 'preview' ? 'Preview' : 'HD export') + ' ban raha hai… ' + Math.round(j.progress * 100) + '%';
+    $('progBar').style.width = j.progress * 100 + '%';
+    if (j.status === 'running') return setTimeout(tick, 600);
+    watching = false;
+    $('prog').style.display = 'none';
+    refresh();
+    if (j.status === 'error') return alert('Render mein dikkat: ' + j.error);
+    $('empty').style.display = 'none';
+    $('player').src = '/out/' + encodeURIComponent(j.file) + '?t=' + Date.now();
+    $('player').play().catch(() => {});
+    if (j.quality !== 'preview') {
+      const a = document.createElement('a'); a.href = '/out/' + encodeURIComponent(j.file); a.download = j.file; a.click();
+      S.history.push({ role: 'ai', text: `✅ HD video ready (${j.took}s): ${j.file}\nDownloads mein save ho gaya, aur EditKaro/project/out folder mein bhi hai.` }); renderChat();
+    }
+  };
+  tick();
+}
+$('prevBtn').onclick = () => render('preview');
+$('expBtn').onclick = () => render('final');
+$('undoBtn').onclick = () => api('/api/undo', {}).then(refresh);
+$('newBtn').onclick = () => confirm('Naya project? Abhi ki saari clips aur edit hat jayegi (export ki hui videos rahengi).') && api('/api/new', {}).then(() => { sel = -1; $('player').removeAttribute('src'); $('empty').style.display = ''; refresh(); });
+$('setBtn').onclick = () => { $('setModal').style.display = 'grid'; $('modelIn').value = S.model || ''; };
+$('setClose').onclick = () => ($('setModal').style.display = 'none');
+$('setSave').onclick = async () => {
+  const b = { model: $('modelIn').value.trim() }; if ($('keyIn').value.trim()) b.api_key = $('keyIn').value.trim();
+  await api('/api/settings', b); $('keyIn').value = ''; $('setModal').style.display = 'none'; refresh();
+};
+window.addEventListener('resize', () => S && renderTimeline());
+refresh().then(() => { if (!S.has_key) $('setModal').style.display = 'grid'; });
+</script>
+</body>
+</html>
