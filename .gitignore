@@ -1,0 +1,4 @@
+project/
+config.json
+__pycache__/
+ffmpeg/
