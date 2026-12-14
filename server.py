@@ -79,15 +79,30 @@ vid = '*.mp4 *.mov *.mkv *.avi *.webm *.m4v *.3gp *.mts *.MP4 *.MOV'
 if mode == 'folder':
     print(filedialog.askdirectory(title='EditKaro - clips wala folder chuno', parent=r) or '')
 elif mode == 'files':
-    print('
-'.join(filedialog.askopenfilenames(title='EditKaro - clips / gaana / photo chuno', parent=r,
+    print('\n'.join(filedialog.askopenfilenames(title='EditKaro - clips / gaana / photo chuno', parent=r,
         filetypes=[('Video, gaana, photo', vid + ' *.mp3 *.wav *.m4a *.aac *.ogg *.flac *.jpg *.jpeg *.png *.webp *.cube'), ('Sab files', '*.*')])))
 else:
     print(filedialog.askopenfilename(title='EditKaro - reference clip chuno', parent=r, filetypes=[('Video', vid), ('Sab files', '*.*')]) or '')
 """
 
 
+def pick_mac(mode):
+    """macOS: native Finder dialog via AppleScript (no tkinter needed)."""
+    if mode == "folder":
+        scr = 'POSIX path of (choose folder with prompt "EditKaro - clips wala folder chuno")'
+    elif mode == "files":
+        scr = ('set fs to choose file with prompt "EditKaro - clips / gaana / photo chuno" with multiple selections allowed\n'
+               'set out to ""\nrepeat with f in fs\nset out to out & POSIX path of f & linefeed\nend repeat\nreturn out')
+    else:
+        scr = 'POSIX path of (choose file with prompt "EditKaro - reference clip chuno")'
+    r = subprocess.run(["osascript", "-e", 'tell application "System Events" to activate', "-e", scr],
+                       capture_output=True, timeout=600)
+    return [l.strip() for l in r.stdout.decode("utf-8", "ignore").splitlines() if l.strip()]
+
+
 def pick(mode):
+    if sys.platform == "darwin":
+        return pick_mac(mode)
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
     r = subprocess.run([sys.executable, "-c", PICKER, mode], capture_output=True, env=env, timeout=600,
                        creationflags=engine.NOWIN)
@@ -595,6 +610,8 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/open_out":
                 if os.name == "nt":
                     os.startfile(OUT)  # noqa
+                elif sys.platform == "darwin":
+                    subprocess.Popen(["open", OUT])
                 return self._json({"ok": True, "path": OUT})
         except Exception as e:
             traceback.print_exc()

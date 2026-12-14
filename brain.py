@@ -94,10 +94,30 @@ class ApiError(Exception):
         self.code, self.detail = code, detail
 
 
+def _ssl_ctx():
+    """python.org Python on macOS ships without root certificates -> use certifi or the Mac's own bundle."""
+    import os, ssl
+    try:
+        import certifi
+        return ssl.create_default_context(cafile=certifi.where())
+    except Exception:
+        pass
+    for f in ("/etc/ssl/cert.pem", "/usr/local/etc/openssl/cert.pem", "/opt/homebrew/etc/openssl@3/cert.pem"):
+        if os.path.exists(f):
+            try:
+                return ssl.create_default_context(cafile=f)
+            except Exception:
+                pass
+    return ssl.create_default_context()
+
+
+_SSL = _ssl_ctx()
+
+
 def _post(url, body, timeout):
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with urllib.request.urlopen(req, timeout=timeout, context=_SSL) as r:
             return json.loads(r.read().decode())
     except urllib.error.HTTPError as e:
         try:

@@ -25,7 +25,7 @@ CapCut + Premiere Pro + After Effects + DaVinci ke kaam ek jagah: clips jodna, g
 
 ---
 
-## 🚀 Shuru kaise karein (Windows)
+## 🚀 Shuru kaise karein (Windows) · Mac neeche dekho
 
 1. Ye folder kahin bhi rakh do (jaise `Documents\EditKaro`).
 2. **`start.bat` pe double-click karo.**
@@ -82,7 +82,14 @@ CapCut + Premiere Pro + After Effects + DaVinci ke kaam ek jagah: clips jodna, g
 - `server.py`: local web server (sirf Python standard library)
 - `ui/index.html`: editor ka screen
 
-Mac/Linux pe: `pip install numpy`, ffmpeg install karo, phir `python3 server.py`.
+## 🍎 Mac pe
+
+1. Folder download karo (Code → Download ZIP) aur kholo.
+2. **`start.command`** pe double-click karo. Wo numpy, certificates aur ffmpeg khud le aata hai, phir EditKaro browser mein khol deta hai.
+   - "unidentified developer" aaye to file pe right-click → **Open** → **Open**.
+   - Pehli baar Terminal mein `chmod +x start.command` chalana pad sakta hai.
+
+Linux pe: `pip install numpy`, ffmpeg install karo, phir `python3 server.py`.
 
 ## 🤝 Contribute
 

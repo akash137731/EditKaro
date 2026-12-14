@@ -543,7 +543,9 @@ def _font(text=""):
     if DEVA_RE.search(text):  # Hindi needs a Devanagari font
         for f in [r"C:\Windows\Fonts\NirmalaB.ttf", r"C:\Windows\Fonts\Nirmala.ttf", r"C:\Windows\Fonts\Nirmala.ttc",
                   r"C:\Windows\Fonts\mangalb.ttf", r"C:\Windows\Fonts\mangal.ttf",
-                  "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf", "/usr/share/fonts/opentype/noto/NotoSansDevanagari-Bold.otf"]:
+                  "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf", "/usr/share/fonts/opentype/noto/NotoSansDevanagari-Bold.otf",
+                  "/System/Library/Fonts/Supplemental/DevanagariMT.ttc", "/System/Library/Fonts/Kohinoor.ttc",
+                  "/Library/Fonts/Arial Unicode.ttf"]:
             if os.path.exists(f):
                 return f
     for f in [r"C:\Windows\Fonts\arialbd.ttf", r"C:\Windows\Fonts\segoeuib.ttf", r"C:\Windows\Fonts\Nirmala.ttf",
